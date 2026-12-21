@@ -145,3 +145,26 @@ class PDFParserService:
         # Flush the last section
         flush()
         return sections
+    
+
+    def _build_docling_converter(self, do_ocr: bool)->object:
+        """
+        Utility function to build Docling converter.
+        """
+
+        from docling.document_converter import DocumentConverter, PdfFormatOption
+        from docling.datamodel.base_models import InputFormat
+        from docling.datamodel.pipeline_options import PdfPipelineOptions, TableStructureOptions
+
+        pipeline_options=PdfPipelineOptions(
+            do_ocr=do_ocr, # E
+            do_table_structure=True,
+            generate_picture_images=True,
+            table_structure_options=TableStructureOptions(do_cell_matching=True)
+        )
+
+        return DocumentConverter(
+            format_options={
+                InputFormat.PDF: PdfFormatOption(pipeline_options=pipeline_options)
+            }
+        )
