@@ -1,6 +1,6 @@
 from pypdf import PdfReader
 from pathlib import Path
-from schemas import PDFSection
+from schemas import PDFSection, ParsedPDF
 from pypdf.errors import PdfReadError
 
 
@@ -59,6 +59,45 @@ class PDFParserService:
             raise ValueError(f"PDF file must contain at least 1 page")
         if pages>self.max_pages:
             raise ValueError(f"PDF file has {pages} pages, which exceeds the maximum of {self.max_pages} pages")
+
+
+    def parse(self, pdf_path: Path)->ParsedPDF:
+        """
+        Parses the given PDF document.
+        1. validates the PDF document
+        2. converts the PDF document to Docling's Document object
+        3. extracts sections from the Document object in reading order
+        4. returns the ParsedPDF object
+        """
+
+        path=Path(pdf_path)
+        self.validate(pdf_path=path)
+
+        converter=self._open_converter()
+        result=converter.convert(path, raises_on_error=False)
+
+        status=getattr(result, "status", None)
+        status_value=str(getattr(status, "value", status) or "").strip().lower()
+        if status_value not in _ACCEPTED_STATUS:
+            raise ValueError("Docling has failed to parse")
+        
+        document=getattr(result, "document", None)
+        sections: list[PDFSection]=[]
+        if callable(getattr(document, "iterate_items", None)):
+            sections=self._sections_in_reading_order(document=document)
+        
+        raw_text=""
+        export_to_markdown=getattr(document, "export_to_markdown", None)
+        if callable(export_to_markdown):
+            raw_text=str(export_to_markdown() or "").strip()
+        
+        return ParsedPDF(raw_text=raw_text, sections=sections, source=str(path))
+
+
+    def _open_converter(self)->object:
+        if self.converter is None:
+            self.converter=self._build_docling_converter(self.do_ocr)
+        return self.converter
 
 
     def _page_number(self, item: object)->int | None:
