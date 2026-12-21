@@ -1,4 +1,7 @@
+from pypdf import PdfReader
+from pathlib import Path
 from schemas import PDFSection
+from pypdf.errors import PdfReadError
 
 
 _HEADINGS={"title", "section_header"}
@@ -8,12 +11,54 @@ _SKIPPED={"page_header", "page_footer"}
 
 _ACCEPTED_STATUS={"success", "partial_success"}
 
+_PDF_HEADER=b"%PDF-"
+
 
 class PDFParserService:
+    """Validate a PDF, then convert it with Docling"""
 
 
-    def __init__(self):
-        pass
+    def __init__(self, *, max_pages: int, max_file_size_mb: int, do_ocr: bool, converter: object)->None:
+        self.max_pages: int=max_pages
+        self.max_bytes=max_file_size_mb*1024*1024
+        self.do_ocr: bool=do_ocr
+        self.converter: object=converter
+
+
+    def validate(self, pdf_path: Path)->None:
+        """
+        Validating a pdf.
+        """
+
+        # checking if the file exists
+        if not pdf_path.is_file():
+            raise FileNotFoundError(f"PDF file was not found: {pdf_path}")
+        
+        # checking if the file is not empty and not larger than the max file size
+        size=pdf_path.stat().st_size
+        if size<=0:
+            raise ValueError(f"PDF file size must be greater than 0")
+        if size>self.max_bytes:
+            raise ValueError(f"PDF file size {size} exceeds the maximum of {self.max_bytes} bytes")
+        
+        # checking if the file is a valid pdf
+        with pdf_path.open("rb") as handle:
+            # reading just the header of the pdf
+            header=handle.read(len(_PDF_HEADER))
+        if header!=_PDF_HEADER:
+            raise ValueError(f"File is not a valid PDF")
+        
+        # checking the number of pages
+        try:
+            reader=PdfReader(pdf_path)
+            pages=len(reader.pages)
+        except (PdfReadError, OSError, ValueError) as e:
+            raise ValueError("File is not a valid PDF")
+        
+        if pages<1:
+            raise ValueError(f"PDF file must contain at least 1 page")
+        if pages>self.max_pages:
+            raise ValueError(f"PDF file has {pages} pages, which exceeds the maximum of {self.max_pages} pages")
 
 
     def _page_number(self, item: object)->int | None:
