@@ -1,3 +1,6 @@
+from schemas import PDFSection
+
+
 _HEADINGS={"title", "section_header"}
 
 # Assuming that page_header and page_footer do not contain important information, we will skip them.
@@ -93,3 +96,52 @@ class PDFParserService:
             return ""
 
         return str(markdown).strip()
+
+
+    def _item_text(self, item: object)->str:
+        return getattr(item, "text", "").strip()
+
+
+    def _sections_in_reading_order(self, document: object)->list[PDFSection]:
+        """
+        Utility function to extract sections in reading order.
+        """
+
+        sections: list[PDFSection]=[]
+        title=self._item_text(item)
+        content: list[str]
+
+        # Helper function to flush the current section to the list of sections
+        def flush()->None:
+            if title or content:
+                sections.append(PDFSection(title=title, content="\n\n".join(content)))
+        
+        for item, _level in document.iterate_items():
+            # Get the label of the current item
+            label=self._label(item)
+
+            # If the label is in _SKIPPED, skip the item
+            if label in _SKIPPED:
+                continue
+            
+            # If the label is in _HEADINGS, flush the current section and start a new section
+            if label in _HEADINGS:
+                flush()
+                title=self._item_text(item)
+                content=[]
+                continue
+            
+            # Get the chunk based on the label
+            if label=="table":
+                chunk=self._table_markdown(item, document)
+            elif label=="picture":
+                chunk=self._figure_text(item, document)
+            else:
+                chunk=self._item_text(item)
+            
+            if chunk:
+                content.append(chunk)
+        
+        # Flush the last section
+        flush()
+        return sections
