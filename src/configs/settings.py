@@ -1,3 +1,4 @@
+from pydantic import Field, field_validator
 from functools import lru_cache
 from pydantic_settings import SettingsConfigDict
 from pydantic_settings import BaseSettings
@@ -15,6 +16,7 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
+        populate_by_name=True
     )
 
     postgres_user: str=""
@@ -33,6 +35,17 @@ class Settings(BaseSettings):
     chat_model: str=""
     memory_model: str=""
     summarization_model: str=""
+
+    pdf_max_pages: int=Field(default=500, alias="CSRAG_PDF_MAX_PAGES")
+    pdf_max_file_size_mb: int=Field(default=50, alias="CSRAG_PDF_MAX_FILE_SIZE_MB")
+    pdf_do_ocr: bool=Field(default=False, alias="CSRAG_PDF_DO_OCR")
+
+    @field_validator("pdf_max_pages", "pdf_max_file_size_mb")
+    @classmethod
+    def pdf_limits_are_positive(cls, value: int)->int:
+        if value>0:
+            return value
+        raise ValueError(f"Must be greater than 0")
 
     @property
     def database_url(self)->str:
