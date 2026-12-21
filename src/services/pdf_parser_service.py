@@ -16,8 +16,8 @@ class PDFParserService:
     def _page_number(self, item: object)->int | None:
         """
         Utility function to extract page number from an item.
-        1. item.prov is a list of providers.
-        2. item.prov[0] is the first provider.
+        1. item.prov is a list of ProvenanceItem objects.
+        2. item.prov[0] is the first ProvenanceItem.
         3. item.prov[0].page_number is the page number.
         """
 
@@ -77,3 +77,19 @@ class PDFParserService:
             return f"Figure"
         
         return ""
+
+
+    def _table_markdown(self, item: object, document: object)->str:
+        """
+        Utility function to extract table in markdown format
+        """
+
+        export_to_markdown=getattr(item, "export_to_markdown", None)
+        if not callable(export_to_markdown):
+            return ""
+
+        markdown=export_to_markdown(document)
+        if markdown is None:
+            return ""
+
+        return str(markdown).strip()
