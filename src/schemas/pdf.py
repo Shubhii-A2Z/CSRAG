@@ -6,12 +6,12 @@ class PDFSection(BaseModel):
     
     Attributes:
         title: The title of the section.
-        section: The content of the section.
+        content: The content of the section.
     """
     model_config=ConfigDict(frozen=True)
 
     title: str
-    section: str
+    content: str
 
 
 class ParsedPDF(BaseModel):

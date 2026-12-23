@@ -1,6 +1,10 @@
+from schemas import PDFSection
 from configs import get_settings
 from chonkie import MarkdownChef, TableChunker, OverlapRefinery, RecursiveLevel, RecursiveChunker, RecursiveRules
 from langchain_core.documents import Document
+
+
+_SECTION_WORD_COUNT=800
 
 
 class SectionChunkerService:
@@ -16,7 +20,7 @@ class SectionChunkerService:
 
         # OverlapRefinery is a separate "post-processing" step you can plug in after any chunker to add overlap to the finished chunks.
         self.overlap=OverlapRefinery(tokenizer="word", context_size=chunk_overlap, method="prefix", merge=False, inplace=False)
-    
+
 
     @classmethod # class method not an instance method
     def from_settings(cls)->SectionChunkerService:
@@ -27,7 +31,7 @@ class SectionChunkerService:
             chunk_size=settings.chunk_size_words,
             chunk_overlap=settings.chunk_overlap_words
         )
-    
+
 
     def split_table(self, table: str)->list[str]:
         """Splitting the table into chunks and returning them as list"""
@@ -94,6 +98,31 @@ class SectionChunkerService:
                 "source": source
             }
         )
+
+
+    def _create_document(self, content: str, title: str, source: str)->list[Document]:
+        """Build langchain document from content"""
+
+        section_content=f"Section: {title}\n\n{content}"
+        if self._word_count(section_content)<=_SECTION_WORD_COUNT:
+            return [self._document(text=section_content, title=title, source=source)]
+        
+        # Split large section into smaller chunks, and add title to each chunk before creating langchain document
+        return [
+            self._document(text=self._with_title(content=chunk, title=title), title=title, source=source)
+            for chunk in self.split(content=section_content)
+        ]
+
+
+    def chunk_sections(self, sections: list[PDFSection], source: str)->list[Document]:
+        """Takes all sections from pdf parser and create chunks"""
+        chunks: list[Document]=[]
+        for section in sections:
+            content=section.content.strip()
+            if content:
+                chunks.extend(self._create_document(content=content, title=section.title, source=source))
+        
+        return chunks
 
 
     def _with_title(self, content: str, title: str)->str:
