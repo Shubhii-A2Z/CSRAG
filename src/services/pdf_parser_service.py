@@ -241,10 +241,10 @@ class PDFParserService:
         from docling.datamodel.pipeline_options import PdfPipelineOptions, TableStructureOptions
 
         pipeline_options=PdfPipelineOptions(
-            do_ocr=do_ocr, # E
-            do_table_structure=True,
-            generate_picture_images=True,
-            table_structure_options=TableStructureOptions(do_cell_matching=True)
+            do_ocr=do_ocr, # Runs OCR for scanned pdfs or image of text
+            do_table_structure=True, # enable table structure detection
+            generate_picture_images=True, # enable to generate picture images
+            table_structure_options=TableStructureOptions(do_cell_matching=True) # Enable cell matching in tables
         )
 
         return DocumentConverter(
