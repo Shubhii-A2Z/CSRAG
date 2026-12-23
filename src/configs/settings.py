@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     chat_model: str=""
     memory_model: str=""
     summarization_model: str=""
+    embedding_model: str=""
 
     pdf_max_pages: int=Field(default=500, alias="CSRAG_PDF_MAX_PAGES")
     pdf_max_file_size_mb: int=Field(default=50, alias="CSRAG_PDF_MAX_FILE_SIZE_MB")
@@ -42,6 +43,10 @@ class Settings(BaseSettings):
 
     chunk_size_words: int=Field(default=600, alias="CSRAG_CHUNK_SIZE_WORDS")
     chunk_overlap_words: int=Field(default=100, alias="CSRAG_CHUNK_OVERLAP_WORDS")
+
+    qdrant_url: str=""
+    qdrant_collection: str=Field(default="documents", alias="CSRAG_QDRANT_COLLECTION")
+    top_k_search: int=Field(default=10, alias="CSRAG_TOP_K_SEARCH")
 
     @field_validator("pdf_max_pages", "pdf_max_file_size_mb")
     @classmethod
