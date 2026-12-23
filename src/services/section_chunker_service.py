@@ -58,6 +58,32 @@ class SectionChunkerService:
         return parts
 
 
+    def split(self, content: str)->list[str]:
+        """Splits markdown content into chunks while preserving section structure"""
+
+        # Use markdown chef to split the content into chunks
+        parsed_doc=self.chef.parse(text=content)
+
+        # Store text chunks
+        blocks=[(chunk.start_index, False, chunk.text) for chunk in parsed_doc.chunks]
+
+        # Store table chunks
+        blocks.extend((table.start_index, True, table.content) for table in parsed_doc.tables)
+
+        # Sort blocks by start_index to maintain original order
+        blocks.sort(key=lambda block: block[0])
+
+        parts: list[str]= []
+        for _, is_table, block in blocks:
+            if is_table:
+                chunks=self.split_table(table=block)
+            else:
+                chunks=self.split_text(text=block)
+            parts.extend(chunks)
+        
+        return parts
+
+
     def _document(self, text: str, title: str, source: str)->Document:
         """Wrap content in a LangChain Document with section metadata"""
 
