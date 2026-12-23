@@ -13,6 +13,8 @@ class SectionChunkerService:
         self.chef=MarkdownChef(tokenizer="word")
         self.text_chunker=RecursiveChunker(tokenizer="word", rules=[], chunk_size=chunk_size)
         self.table_chunker=TableChunker(tokenizer="word", chunk_size=chunk_size)
+
+        # OverlapRefinery is a separate "post-processing" step you can plug in after any chunker to add overlap to the finished chunks.
         self.overlap=OverlapRefinery(tokenizer="word", context_size=chunk_overlap, method="prefix", merge=False, inplace=False)
     
 
@@ -32,6 +34,28 @@ class SectionChunkerService:
 
         table=self._remove_padding(text=table)
         return [chunk.text.strip() for chunk in self.table_chunker.chunk(text=table) if chunk.text.strip()]
+
+
+    def split_text(self, text: str)->list[str]:
+        """Splitting the text into chunks and returning them as list"""
+
+        text=self._remove_padding(text=text)
+        if self._word_count(text=text) <= self.chunk_size:
+            return [text]
+        
+        # Add overlap in chunks
+        chunks=self.overlap.refine(self.text_chunker.chunk(text=text))
+        
+        # Merge context from overlap chunks
+        parts: list[str]=[]
+        for chunk in chunks:
+            piece=chunk.text
+            context=getattr(piece, "context", None)
+            if context:
+                piece=f"{context} {piece}"
+            parts.append(piece.strip())
+        
+        return parts
 
 
     def _document(self, text: str, title: str, source: str)->Document:
