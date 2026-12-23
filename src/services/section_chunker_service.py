@@ -25,6 +25,13 @@ class SectionChunkerService:
             chunk_size=settings.chunk_size_words,
             chunk_overlap=settings.chunk_overlap_words
         )
+    
+
+    def split_table(self, table: str)->list[str]:
+        """Splitting the table into chunks and returning them as list"""
+
+        table=self._remove_padding(text=table)
+        return [chunk.text.strip() for chunk in self.table_chunker.chunk(text=table) if chunk.text.strip()]
 
 
     def _document(self, text: str, title: str, source: str)->Document:
