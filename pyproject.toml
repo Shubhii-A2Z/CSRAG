@@ -17,6 +17,7 @@ dependencies = [
     "pydantic-settings>=2.16.4",
     "pypdf>=7.4.2",
     "sqlalchemy>=2.1.10",
+    "temporalio>=1.38.0",
     "uvicorn[standard]>=0.58.0",
 ]
 

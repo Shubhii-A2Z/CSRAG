@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     summarization_model: str=""
     embedding_model: str=""
 
+    temporal_host: str=""
+    temporal_namespace: str=""
+    temporal_task_queue: str=""
+
     pdf_max_pages: int=Field(default=500, alias="CSRAG_PDF_MAX_PAGES")
     pdf_max_file_size_mb: int=Field(default=50, alias="CSRAG_PDF_MAX_FILE_SIZE_MB")
     pdf_do_ocr: bool=Field(default=False, alias="CSRAG_PDF_DO_OCR")
