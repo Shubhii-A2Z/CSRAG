@@ -6,6 +6,16 @@ from langchain_core.documents import Document
 
 _SECTION_WORD_COUNT=800
 
+# Split rules, define delimiters to split the text
+_RULES=RecursiveRules(
+    levels=[
+        RecursiveLevel(delimiters=["\n\n", "\n"]),
+        RecursiveLevel(delimiters=[".", "!", "?"]),
+        RecursiveLevel(whitespace=True),
+        RecursiveLevel()
+    ]
+)
+
 
 class SectionChunkerService:
     """Keep each section intact unless it is too long to store in one chunk"""
@@ -15,7 +25,7 @@ class SectionChunkerService:
         self.chunk_overlap=chunk_overlap
 
         self.chef=MarkdownChef(tokenizer="word")
-        self.text_chunker=RecursiveChunker(tokenizer="word", rules=[], chunk_size=chunk_size)
+        self.text_chunker=RecursiveChunker(tokenizer="word", rules=_RULES, chunk_size=chunk_size)
         self.table_chunker=TableChunker(tokenizer="word", chunk_size=chunk_size)
 
         # OverlapRefinery is a separate "post-processing" step you can plug in after any chunker to add overlap to the finished chunks.
