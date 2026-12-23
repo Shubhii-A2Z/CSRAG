@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     temporal_host: str=""
     temporal_namespace: str=""
     temporal_task_queue: str=""
+    temporal_max_concurrent_activities: int=4
 
     pdf_max_pages: int=Field(default=500, alias="CSRAG_PDF_MAX_PAGES")
     pdf_max_file_size_mb: int=Field(default=50, alias="CSRAG_PDF_MAX_FILE_SIZE_MB")
