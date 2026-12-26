@@ -112,7 +112,7 @@ class PDFParserService:
         if not prov:
             return None
         
-        page_number=getattr(prov[0], "page_number", None)
+        page_number=getattr(prov[0], "page_no", None)
         if isinstance(page_number, int) and not isinstance(page_number, bool):
             return page_number
 
