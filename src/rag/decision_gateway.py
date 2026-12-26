@@ -1,4 +1,4 @@
-from schemas import SUPPORT_LABEL
+from schemas import SUPPORT_LABEL, ChunkGrade
 
 
 _MAX_QUESTIONS=400 # Batch size of Gemini / OpenAI Decision API calls
@@ -36,17 +36,33 @@ def _openai_predicate_probability(answer: object)->float | None:
     return float(probability)
 
 
-def _gemini_predicate_probability(answer: object, name: str)->float | None:
+def _gemini_predicate_probability(answer: object)->float | None:
     """Extract predicate probability from Gemini Decision API answer object"""
 
-    # Check if answer contains predicate/noul name
-    if answer is None or getattr(answer, name, None) is None:
-        return None
-    
-    predicate_answer=getattr(answer, name, None)
-    probability=getattr(predicate_answer, "noul", None)
+    # Check if answer contains noul (predicate) value
+    probability=getattr(answer, "noul", None)
 
     if probability is None:
         return None
     
     return float(probability)
+
+
+def _chunk_grade(index: int, answer: object, type: str)->ChunkGrade:
+    """CRAG: grade the chunks based on predicate probability from Decision API, whether chunks contains enough facts to answer user query"""
+
+    probability=_openai_predicate_probability(answer) if type=="openai" else _gemini_predicate_probability(answer)
+
+    # CRAG: refused if the predicate probability is not available
+    if probability is None:
+        return ChunkGrade(
+            index=index,
+            refused=True,
+            probability=None,
+        )
+
+    return ChunkGrade(
+        probability=probability,
+        refused=False,
+        index=index
+    )
