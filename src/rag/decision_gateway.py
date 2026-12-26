@@ -39,7 +39,7 @@ def _openai_predicate_probability(answer: object)->float | None:
 def _gemini_predicate_probability(answer: object)->float | None:
     """Extract predicate probability from Gemini Decision API answer object"""
 
-    # Check if answer contains noul (predicate) value
+    # Check if answer contains noul (predicate) attribute
     probability=getattr(answer, "noul", None)
 
     if probability is None:
@@ -66,3 +66,16 @@ def _chunk_grade(index: int, answer: object, type: str)->ChunkGrade:
         refused=False,
         index=index
     )
+
+
+def _choice_label(answer: object)->SUPPORT_LABEL | None:
+    """SRAG: extract supported/partial/hallucinated choice from Decision API, whether the answer is supported by retrieved facts"""
+
+    # Check if answer contains choice attribute
+    choice=getattr(answer, "choice", None)
+
+    # choice should be exactly one of defined support label
+    if choice in _SUPPORT_LABELS:
+        return choice
+
+    return None
