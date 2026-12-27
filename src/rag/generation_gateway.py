@@ -1,7 +1,6 @@
 from langchain_core.prompts import ChatPromptTemplate
 from rag import StructuredLLM
-from schemas import GeneratedAnswer
-from configs import get_settings
+from schemas import GeneratedAnswer, QueryRewrite
 
 
 _GROUNDED_PROMPT="""
@@ -24,14 +23,28 @@ Query:
 {query}
 """
 
+_REWRITE_PROMPT="""
+The previous answer was not fully supported.
+List the unsupported claims, rewrite the query so retrieval can find the missing facts, and focused subqueries when useful.
+If nothing needs re-writing, return the original query.
+
+Query:
+{query}
+
+Answer:
+{answer}
+
+Context:
+{context}
+"""
+
 
 class GenerationGateway:
     """CSRAG generation related methods: grounded answers, direct answers and claim focused rewrites"""
 
-    def __init__(self):
-        self.settings=get_settings()
-        self._answer_model=self.settings.answer_model
-        self._rewrite_model=self.settings.rewrite_model
+    def __init__(self, answer_model: StructuredLLM, rewrite_model: StructuredLLM):
+        self._answer_model=answer_model
+        self._rewrite_model=rewrite_model
 
 
     def generate_grounded_answer(self, query: str, context: str)->GeneratedAnswer:
@@ -55,6 +68,23 @@ class GenerationGateway:
         prompt=ChatPromptTemplate(messages=_DIRECT_PROMPT)
         formatted_prompt=prompt.format({"query":query})
         return self._answer(self._answer_model, formatted_prompt)
+    
+
+    def rewrite_query(self, query: str, answer: str, context: str)->QueryRewrite:
+        """Rewriting the query"""
+
+        prompt=ChatPromptTemplate(messages=_REWRITE_PROMPT)
+        formatted_prompt=prompt.format({"query":query,"answer":answer,"context":context})
+
+        try:
+            result=self._rewrite_model.invoke(prompt)
+            parsed=self._as_rewrite(result)
+        except Exception:
+            parsed=None
+        
+        if parsed is None or not parsed.rewritten_query.strip():
+            return QueryRewrite(unsupported_claims=[], new_query=query, subqueries=[])
+        return parsed
 
 
     def _answer(self, llm: StructuredLLM, prompt: str)->GeneratedAnswer:
@@ -77,4 +107,12 @@ class GenerationGateway:
             return result
         elif isinstance(result, dict):
             return GeneratedAnswer.model_validate(result)
+        return None
+
+
+    def _as_rewrite(self, result: str)->QueryRewrite | None:
+        if isinstance(result, QueryRewrite):
+            return result
+        elif isinstance(result, dict):
+            return QueryRewrite.model_validate(result)
         return None

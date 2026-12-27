@@ -6,7 +6,7 @@ from typing import Sequence, Any
 
 
 class DecisionGateway:
-    """CRAG and SRAG gateway backed by OpenAI and Gemini Decisions API"""
+    """CRAG and SRAG decision gateway backed by OpenAI and Gemini Decisions API"""
 
     def __init__(
         self,
