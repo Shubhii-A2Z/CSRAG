@@ -16,6 +16,14 @@ Context:
 {context}
 """
 
+_DIRECT_PROMPT="""
+Answer the query directly.
+If you cannot answer it, keep abstained to True and keep the answer short.
+
+Query:
+{query}
+"""
+
 
 class GenerationGateway:
     """CSRAG generation related methods: grounded answers, direct answers and claim focused rewrites"""
@@ -27,8 +35,25 @@ class GenerationGateway:
 
 
     def generate_grounded_answer(self, query: str, context: str)->GeneratedAnswer:
+        """Generate grounded answer for the query using the provided context.
+        
+        Args:
+            query: The query to answer.
+            context: The context to use for answering the query.
+        Returns:
+            GeneratedAnswer: The grounded answer.
+        """
+
         prompt=ChatPromptTemplate(messages=_GROUNDED_PROMPT)
         formatted_prompt=prompt.format({"query":query, "context":context})
+        return self._answer(self._answer_model, formatted_prompt)
+
+
+    def generate_direct_answer(self, query: str)->GeneratedAnswer:
+        """Generate direct answer for the query using llm parametric memory"""
+
+        prompt=ChatPromptTemplate(messages=_DIRECT_PROMPT)
+        formatted_prompt=prompt.format({"query":query})
         return self._answer(self._answer_model, formatted_prompt)
 
 
