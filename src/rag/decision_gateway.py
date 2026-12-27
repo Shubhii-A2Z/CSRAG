@@ -1,5 +1,5 @@
-from schemas import UtilityDecision
-from rag import DecisionClient, _MAX_QUESTIONS, _gemini_predicate_probability
+from schemas import UtilityDecision, SupportDecision
+from rag import DecisionClient, _MAX_QUESTIONS, _gemini_predicate_probability, _SUPPORT_CHOICES, _gemini_choice_label
 from typing import Sequence, Any
 
 
@@ -32,11 +32,11 @@ class DecisionGateway:
         """SRAG Usefulness Check: decides whether the answer fully addresses the query or not"""
 
         answers=self._ask(
-            evidence_input=f"Query: {query}\n\nAnswer: {answer}",
+            evidence_input=f"Query:\n{query}\n\nAnswer:\n{answer}",
             questions={
                 "utility": {
                     "type": "noul",
-                    "instructions": "Does this answer fully address the query"
+                    "instructions": "Does this answer fully address the query?"
                 }
             }
         )
@@ -50,6 +50,40 @@ class DecisionGateway:
             sufficient=False if probability is None else probability>=self._utility_threshold,
             probability=probability,
             refused=True if probability is None else False
+        )
+    
+
+    def check_support(
+        self,
+        query: str,
+        answer: str,
+        context: str
+    )->SupportDecision:
+        """SRAG Support decision / Hallucination check: decides whether the answer is supported by context(chunks) or not"""
+
+        answers=self._ask(
+            evidence_input=f"Query:\n{query}\n\nAnswer:\n{answer}\n\nContext:\n{context}",
+            questions={
+                "support": {
+                    "type": "choice",
+                    "instructions": "How well is the answer supported by the context?",
+                    "criteria": {
+                        choices["value"]: choices["description"]
+                        for choices in _SUPPORT_CHOICES
+                    }
+                }
+            }
+        )
+
+        label=_gemini_choice_label(answers.get("support"))
+        if label is None:
+            return SupportDecision(label="partial", confidence=None, refused=True)
+        
+        confidence=getattr(answers.get("support"), "confidence", None)
+        return SupportDecision(
+            label=label,
+            confidence=float(confidence) if confidence is not None else None,
+            refused=False
         )
 
 

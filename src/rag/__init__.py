@@ -6,6 +6,8 @@ from rag.decision_utilities import (
     _gemini_predicate_probability,
     _openai_predicate_probability,
     _MAX_QUESTIONS,
+    _SUPPORT_CHOICES,
+    _SUPPORT_LABELS
 )
 
 from rag.decision_client import DecisionClient
@@ -21,4 +23,6 @@ __all__=[
     "DecisionClient",
     "DecisionGateway",
     "_MAX_QUESTIONS",
+    "_SUPPORT_CHOICES",
+    "_SUPPORT_LABELS"
 ]
