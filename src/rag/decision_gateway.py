@@ -1,5 +1,5 @@
-from schemas import UtilityDecision, SupportDecision, RetrievalDecision
-from rag import DecisionClient, _MAX_QUESTIONS, _gemini_predicate_probability, _SUPPORT_CHOICES, _gemini_choice_label, _RETRIEVAL_THRESHOLD
+from schemas import UtilityDecision, SupportDecision, RetrievalDecision, GradeResult, ChunkGrade
+from rag import DecisionClient, _MAX_QUESTIONS, _gemini_predicate_probability, _SUPPORT_CHOICES, _gemini_choice_label, _RETRIEVAL_THRESHOLD, _chunk_grade, _REFUSED_CHUNK_PROBABILITY, _verdict
 from typing import Sequence, Any
 
 
@@ -52,6 +52,43 @@ class DecisionGateway:
         )
 
 
+    def grade_chunks(
+        self,
+        query: str,
+        chunks: Sequence[str]
+    )->GradeResult:
+        """CRAG Chunk Grading: grades each chunk based on its relevance to the query"""
+
+        # create questions dictionary for each chunk
+        questions={
+            f"chunk_{index}": {
+                "type": "noul",
+                "instructions": (
+                    "Does this chunk contains facts that answers the query?\n\n"
+                    f"Chunk:\n{chunk}"
+                )
+            }
+            for index, chunk in enumerate(chunks)
+        }
+
+        answers=self._ask(evidence_input=query, questions=questions)
+
+        # create a list of chunk grades from the answers
+        chunk_grades: list[ChunkGrade]=[
+            _chunk_grade(index=index, answer=answers.get(f"chunk_{index}"))
+            for index in range(len(chunks))
+        ]
+        
+        # Getting the probability score of each chunk
+        scores=[grade.probability if grade.probability is not None else _REFUSED_CHUNK_PROBABILITY for grade in chunk_grades]
+
+        return GradeResult(
+            grades=chunk_grades,
+            max_probability=max(scores),
+            verdict=_verdict(max_probability=max(scores), upper_threshold=self._grade_upper_threshold, lower_threshold=self._grade_lower_threshold)
+        )
+
+
     def check_usefulness(
         self,
         query: str,
@@ -79,7 +116,7 @@ class DecisionGateway:
             probability=probability,
             refused=True if probability is None else False
         )
-    
+
 
     def check_support(
         self,

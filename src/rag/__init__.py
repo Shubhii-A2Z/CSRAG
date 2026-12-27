@@ -9,6 +9,7 @@ from rag.decision_utilities import (
     _SUPPORT_CHOICES,
     _SUPPORT_LABELS,
     _RETRIEVAL_THRESHOLD,
+    _REFUSED_CHUNK_PROBABILITY,
 )
 
 from rag.decision_client import DecisionClient
@@ -27,4 +28,5 @@ __all__=[
     "_SUPPORT_CHOICES",
     "_SUPPORT_LABELS",
     "_RETRIEVAL_THRESHOLD",
+    "_REFUSED_CHUNK_PROBABILITY",
 ]
