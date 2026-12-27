@@ -1,3 +1,5 @@
+from configs import Settings
+from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
 from rag import StructuredLLM
 from schemas import GeneratedAnswer, QueryRewrite
@@ -42,9 +44,18 @@ Context:
 class GenerationGateway:
     """CSRAG generation related methods: grounded answers, direct answers and claim focused rewrites"""
 
-    def __init__(self, answer_model: StructuredLLM, rewrite_model: StructuredLLM):
-        self._answer_model=answer_model
-        self._rewrite_model=rewrite_model
+    def __init__(self, settings: Settings):
+        self._answer_model=ChatOpenAI(
+            model=settings.answer_model,
+            api_key=settings.llm_api_key,
+            base_url=settings.llm_base_url
+        ).with_structured_output(GeneratedAnswer)
+
+        self._rewrite_model=ChatOpenAI(
+            model=settings.rewrite_model,
+            api_key=settings.llm_api_key,
+            base_url=settings.llm_base_url
+        ).with_structured_output(QueryRewrite)
 
 
     def generate_grounded_answer(self, query: str, context: str)->GeneratedAnswer:
