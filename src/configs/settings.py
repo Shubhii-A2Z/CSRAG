@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     summarization_model: str=""
     embedding_model: str=""
 
+    answer_model: str=""
+    rewrite_model: str=""
+
     temporal_host: str=""
     temporal_namespace: str=""
     temporal_task_queue: str=""

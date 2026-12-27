@@ -1,6 +1,7 @@
 from schemas.pdf import PDFSection, ParsedPDF
 from schemas.decisions import RetrievalDecision, SentenceDecision, UtilityDecision, SupportDecision, ChunkGrade, GradeResult
 from schemas.decisions import SUPPORT_LABEL, VERDICT
+from schemas.generation import GeneratedAnswer
 
 
 __all__=[
@@ -13,5 +14,6 @@ __all__=[
     "ChunkGrade",
     "GradeResult",
     "SUPPORT_LABEL",
-    "VERDICT"
+    "VERDICT",
+    "GeneratedAnswer"
 ]

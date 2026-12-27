@@ -14,6 +14,8 @@ from rag.decision_utilities import (
 
 from rag.decision_client import DecisionClient
 from rag.decision_gateway import DecisionGateway
+from rag.generation_gateway import GenerationGateway
+from rag.structured_llm import StructuredLLM
 
 __all__=[
     "_verdict",
@@ -29,4 +31,6 @@ __all__=[
     "_SUPPORT_LABELS",
     "_RETRIEVAL_THRESHOLD",
     "_REFUSED_CHUNK_PROBABILITY",
+    "GenerationGateway",
+    "StructuredLLM",
 ]
