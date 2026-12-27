@@ -1,5 +1,5 @@
-from schemas import UtilityDecision, SupportDecision
-from rag import DecisionClient, _MAX_QUESTIONS, _gemini_predicate_probability, _SUPPORT_CHOICES, _gemini_choice_label
+from schemas import UtilityDecision, SupportDecision, RetrievalDecision
+from rag import DecisionClient, _MAX_QUESTIONS, _gemini_predicate_probability, _SUPPORT_CHOICES, _gemini_choice_label, _RETRIEVAL_THRESHOLD
 from typing import Sequence, Any
 
 
@@ -22,6 +22,34 @@ class DecisionGateway:
         self._grade_lower_threshold=grade_lower_threshold
         self._sentence_keep_threshold=sentence_keep_threshold
         self._utility_threshold=utility_threshold
+    
+
+    def decide_retrieval(
+        self,
+        query: str
+    )->RetrievalDecision:
+        """CSRAG retrieval decision: decide whether the query needs external documents"""
+
+        answers=self._ask(
+            evidence_input=query,
+            questions={
+                "needs_retrieval": {
+                    "type": "noul",
+                    "instructions": "Does this query needs external documents to answer?"
+                }
+            }
+        )
+
+        probability=_gemini_predicate_probability(answers.get("needs_retrieval"))
+
+        # if probability is None, it means the model refused to answer the question and by default no retrieval is needed
+        # if probability is >= _RETRIEVAL_THRESHOLD, it means the query needs external documents
+        # else no retrieval is needed
+        return RetrievalDecision(
+            needs_retrieval=False if probability is None else probability>=_RETRIEVAL_THRESHOLD,
+            probability=probability,
+            refused=True if probability is None else False
+        )
 
 
     def check_usefulness(

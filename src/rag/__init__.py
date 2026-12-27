@@ -7,7 +7,8 @@ from rag.decision_utilities import (
     _openai_predicate_probability,
     _MAX_QUESTIONS,
     _SUPPORT_CHOICES,
-    _SUPPORT_LABELS
+    _SUPPORT_LABELS,
+    _RETRIEVAL_THRESHOLD,
 )
 
 from rag.decision_client import DecisionClient
@@ -24,5 +25,6 @@ __all__=[
     "DecisionGateway",
     "_MAX_QUESTIONS",
     "_SUPPORT_CHOICES",
-    "_SUPPORT_LABELS"
+    "_SUPPORT_LABELS",
+    "_RETRIEVAL_THRESHOLD",
 ]
