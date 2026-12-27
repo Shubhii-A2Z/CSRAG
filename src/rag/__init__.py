@@ -16,6 +16,7 @@ from rag.decision_client import DecisionClient
 from rag.decision_gateway import DecisionGateway
 from rag.generation_gateway import GenerationGateway
 from rag.structured_llm import StructuredLLM
+from rag.state import GraphState
 
 __all__=[
     "_verdict",
@@ -33,4 +34,5 @@ __all__=[
     "_REFUSED_CHUNK_PROBABILITY",
     "GenerationGateway",
     "StructuredLLM",
+    "GraphState",
 ]
