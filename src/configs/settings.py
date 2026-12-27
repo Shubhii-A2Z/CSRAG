@@ -31,6 +31,8 @@ class Settings(BaseSettings):
 
     llm_api_key: str=""
     llm_base_url: str=""
+    
+    gemini_api_key: str=""
 
     chat_model: str=""
     memory_model: str=""
@@ -52,6 +54,11 @@ class Settings(BaseSettings):
     qdrant_url: str=""
     qdrant_collection: str=Field(default="documents", alias="CSRAG_QDRANT_COLLECTION")
     top_k_search: int=Field(default=10, alias="CSRAG_TOP_K_SEARCH")
+
+    grade_upper_threshold: float=Field(default=0.7, alias="CSRAG_GRADE_UPPER_THRESHOLD")
+    grade_lower_threshold: float=Field(default=0.3, alias="CSRAG_GRADE_LOWER_THRESHOLD")
+    sentence_keep_threshold: float=Field(default=0.5, alias="CSRAG_SENTENCE_KEEP_THRESHOLD")
+    utility_threshold: float=Field(default=0.5, alias="CSRAG_UTILITY_THRESHOLD")
 
     @field_validator("pdf_max_pages", "pdf_max_file_size_mb")
     @classmethod

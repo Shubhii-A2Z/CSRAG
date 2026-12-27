@@ -1,3 +1,4 @@
+from configs import get_settings
 from google import genai
 from typing import override, Sequence, Any
 from rag import DecisionClient, _MAX_QUESTIONS
@@ -14,7 +15,11 @@ class GeminiDecisionClient(DecisionClient):
         model: str,
         questions: Sequence[dict[str, Any]]
     )->Any:
-        self._client=genai.Client()
+        self.settings=get_settings()
+        self._client=genai.Client(
+            api_key=self.settings.gemini_api_key,
+            http_options={"api_version": "v1beta"}
+        )
 
 
     @override

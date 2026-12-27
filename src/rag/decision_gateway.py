@@ -1,3 +1,5 @@
+from google import genai
+from configs import get_settings
 from schemas import UtilityDecision, SupportDecision, RetrievalDecision, GradeResult, ChunkGrade, SentenceDecision
 from rag import DecisionClient, _MAX_QUESTIONS, _gemini_predicate_probability, _SUPPORT_CHOICES, _gemini_choice_label, _RETRIEVAL_THRESHOLD, _chunk_grade, _REFUSED_CHUNK_PROBABILITY, _verdict
 from typing import Sequence, Any
@@ -23,6 +25,21 @@ class DecisionGateway:
         self._sentence_keep_threshold=sentence_keep_threshold
         self._utility_threshold=utility_threshold
     
+
+    @classmethod
+    def from_settings(cls)->DecisionGateway:
+        """Create DecisionGateway from env variables"""
+
+        settings=get_settings()
+        return cls(
+            client=genai.Client(api_key=settings.gemini_api_key, http_options={"api_version": "v1beta"}),
+            model=settings.gemini_model,
+            grade_upper_threshold=settings.grade_upper_threshold,
+            grade_lower_threshold=settings.grade_lower_threshold,
+            sentence_keep_threshold=settings.sentence_keep_threshold,
+            utility_threshold=settings.utility_threshold
+        )
+
 
     def decide_retrieval(
         self,
