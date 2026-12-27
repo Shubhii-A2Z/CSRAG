@@ -37,7 +37,7 @@ class GradeResult(BaseModel):
 
 
 class SentenceDecision(BaseModel):
-    """CRAG whether one sentence is kept or not"""
+    """CRAG step whether one sentence strip, after scoring, should be kept or not, and drop the ones with low scores"""
 
     model_config=ConfigDict(frozen=True)
 

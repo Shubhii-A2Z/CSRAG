@@ -1,4 +1,4 @@
-from schemas import UtilityDecision, SupportDecision, RetrievalDecision, GradeResult, ChunkGrade
+from schemas import UtilityDecision, SupportDecision, RetrievalDecision, GradeResult, ChunkGrade, SentenceDecision
 from rag import DecisionClient, _MAX_QUESTIONS, _gemini_predicate_probability, _SUPPORT_CHOICES, _gemini_choice_label, _RETRIEVAL_THRESHOLD, _chunk_grade, _REFUSED_CHUNK_PROBABILITY, _verdict
 from typing import Sequence, Any
 
@@ -150,6 +150,57 @@ class DecisionGateway:
             confidence=float(confidence) if confidence is not None else None,
             refused=False
         )
+
+
+    def keep_strips(
+        self,
+        query: str,
+        answer: str,
+        strips: Sequence[str]
+    )->list[SentenceDecision]:
+        """CRAG Step: Decides after stripping the relevant correct chunks, to whether keep or drop them"""
+
+        if not strips:
+            return []
+        
+        questions={
+            f"strip_{index}": {
+                "type": "noul",
+                "instruction": (
+                    "Does this sentence strip contain facts that helps answering the query?"
+                    f"Strip: {strip}"
+                )
+            }
+            for index, strip in enumerate(strips)
+        }
+
+        answers=self._ask(
+            evidence_input=f"Query:\n{query}\n\nAnswer:\n{answer}",
+            questions=questions
+        )
+
+        decisions: list[SentenceDecision]=[]
+
+        for index in len(strips):
+            probability=_gemini_predicate_probability(answers.get(f"strip_{index}"))
+            # Drop the strip if the model refuses to answer
+            if probability is None:
+                decisions.append(SentenceDecision(
+                    keep=False,
+                    refused=True,
+                    index=index,
+                    probability=None
+                ))
+            # If the model answers the question, then we decide whether to keep or drop the strip based on probability
+            else:
+                decisions.append(SentenceDecision(
+                    keep=probability >= self._sentence_keep_threshold,
+                    probability=probability,
+                    index=index,
+                    refused=False
+                ))
+
+        return decisions
 
 
     def _ask(
