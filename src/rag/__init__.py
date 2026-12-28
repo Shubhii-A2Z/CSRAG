@@ -17,6 +17,8 @@ from rag.decision_gateway import DecisionGateway
 from rag.generation_gateway import GenerationGateway
 from rag.structured_llm import StructuredLLM
 from rag.state import GraphState
+from rag.web_search import TavilyWebSearch
+from rag.chunk_retriever import ChunkRetriever
 
 __all__=[
     "_verdict",
@@ -35,4 +37,6 @@ __all__=[
     "GenerationGateway",
     "StructuredLLM",
     "GraphState",
+    "TavilyWebSearch",
+    "ChunkRetriever"
 ]

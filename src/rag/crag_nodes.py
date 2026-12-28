@@ -1,0 +1,71 @@
+from langchain_core.documents.base import Document
+from schemas import RetrievedChunk
+from chonkie import SentenceChunker
+from rag import DecisionGateway, TavilyWebSearch, ChunkRetriever, GraphState
+
+
+# Sentence Chunker for stripping the chunks into sentences for CRAG step
+_SENTENCE_CHUNKER=SentenceChunker(
+    tokenizer="character",
+    chunk_size=1,
+    chunk_overlap=0,
+    min_characters_per_sentence=1,
+    min_sentences_per_chunk=1
+)
+
+
+class CRAGNodes:
+
+    def __init__(
+        self,
+        *,
+        retriever: ChunkRetriever,
+        decisions: DecisionGateway,
+        web_search: TavilyWebSearch
+    ):
+        self._retriever=retriever
+        self._decisions=decisions
+        self._web_search=web_search
+    
+
+    def fetch_chunks(self, state: GraphState)->GraphState:
+        """CRAG Fetch: retrieve local chunks for the current query."""
+
+        query=self._find_rewritten_query(state)
+        chunks=[self._from_documents(document) for document in self._retriever.search(query)]
+
+        return GraphState.model_copy(
+            update={
+                "documents": chunks,
+            }
+        )
+    
+
+    def _strip_sentences(self, documents: list[RetrievedChunk])->list[str]:
+        strips: list[str]=[]
+
+        for document in documents:
+            for strip in _SENTENCE_CHUNKER.chunk(document.content):
+                strip_text=strip.text.strip()
+                if strip_text:
+                    strips.append(strip_text)
+        
+        return strips
+    
+
+    def _from_documents(self, document: Document)->RetrievedChunk:
+        return RetrievedChunk(
+            content=document.page_content,
+            source=document.metadata.get("source", ""),
+            section_title=document.metadata.get("title", ""),
+            origin="local"
+        )
+    
+
+    def _find_rewritten_query(self, state: GraphState)->str:
+        """Prefer a re-written query over the original one"""
+
+        rewritten=state.rewritten_query.strip()
+        if rewritten:
+            return rewritten
+        return state.query.strip()
