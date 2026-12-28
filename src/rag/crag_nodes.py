@@ -21,7 +21,7 @@ class CRAGNodes:
         *,
         retriever: ChunkRetriever,
         decisions: DecisionGateway,
-        web_search: TavilyWebSearch
+        web_search: TavilyWebSearch | None=None
     ):
         self._retriever=retriever
         self._decisions=decisions
@@ -34,7 +34,7 @@ class CRAGNodes:
         query=self._find_rewritten_query(state)
         chunks=[self._from_documents(document) for document in self._retriever.search(query)]
 
-        return GraphState.model_copy(
+        return state.model_copy(
             update={
                 "documents": chunks,
             }
@@ -53,10 +53,30 @@ class CRAGNodes:
         # If verdict is incorrect, we remove all the documents from the state
         documents=[] if result.verdict=="incorrect" else list(state.documents)
 
-        return GraphState.model_copy(
+        return state.model_copy(
             update={
                 "verdict": result.verdict,
                 "documents": documents
+            }
+        )
+    
+
+    def expand_with_web(self, state: GraphState)->GraphState:
+        """CRAG web search: add web evidence"""
+
+        if self._web_search is None:
+            return state
+        query=self._find_rewritten_query(state)
+
+        try:
+            web_documents=self._web_search.search(query)
+        except Exception:
+            return state
+
+        # Append web documents to the langgraph state
+        return state.model_copy(
+            update={
+                "documents": [*state.documents, *web_documents]
             }
         )
 
