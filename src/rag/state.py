@@ -22,3 +22,4 @@ class GraphState(BaseModel):
     documents: list[RetrievedChunk]=Field(default_factory=list)
     refined_context: str
     answer: str=""
+    abstained: bool | None=None

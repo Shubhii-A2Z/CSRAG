@@ -32,8 +32,40 @@ class SRAGNodes:
         response=self._generation.generate_direct_answer(query)
         return state.model_copy(
             update={
-                "answer": response.answer
+                "answer": response.answer,
+                "abstained": response.abstained
             }
+        )
+    
+
+    def synthesize_answer(self, state: GraphState)->GraphState:
+        """SRAG synthesize answer: answer the query with the help of context"""
+
+        query=self._find_rewritten_query(state)
+        context=self._context_from_state(state)
+        result=self._generation.generate_grounded_answer(query, context)
+
+        return state.model_copy(
+            update={
+                "answer": result.answer,
+                "abstained": result.abstained
+            }
+        )
+
+
+    def _context_from_state(self, state: GraphState)->str:
+        """Get context from either refined_context or documents"""
+
+        # First checking if refined_context is present
+        refined_context=(state.refined_context or "").strip()
+        if refined_context:
+            return refined_context
+        
+        # otherwise taking from the documents retrieved
+        return "\n\n".join(
+            document.content.strip()
+            for document in state.documents
+            if document.content.strip()
         )
 
 
