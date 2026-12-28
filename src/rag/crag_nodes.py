@@ -81,6 +81,30 @@ class CRAGNodes:
         )
 
 
+    def refine_context(self, state: GraphState)->GraphState:
+        """CRAG refine: keep only the strips that help answer the query"""
+
+        sentences=self._strip_sentences(documents=state.documents)
+        if not sentences:
+            return state
+        
+        query=self._find_rewritten_query(state)
+        decisions=self._decisions.keep_strips(query=query, answer="", strips=sentences)
+
+        # Filter strips that the model wants to keep
+        kept_strips=[
+            sentences[decision.index]
+            for decision in decisions
+            if decision.keep and 0<=decision.index<len(sentences)
+        ]
+
+        return state.model_copy(
+            update={
+                "refined_context": " ".join(kept_strips)
+            }
+        )
+
+
     def _strip_sentences(self, documents: list[RetrievedChunk])->list[str]:
         strips: list[str]=[]
 

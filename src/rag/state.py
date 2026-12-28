@@ -20,3 +20,4 @@ class GraphState(BaseModel):
     loop_count: int=0
     max_loops: int=3 # max loops to prevent infinite loops (Can be taken from env variable)
     documents: list[RetrievedChunk]=Field(default_factory=list)
+    refined_context: list[str]
