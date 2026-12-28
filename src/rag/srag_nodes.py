@@ -51,6 +51,21 @@ class SRAGNodes:
                 "abstained": result.abstained
             }
         )
+    
+
+    def support_check(self, state: GraphState)->GraphState:
+        """SRAG support check: label whether the generated answer is supported by context"""
+
+        query=self._find_rewritten_query(state)
+        context=self._context_from_state(state)
+        answer=state.answer
+
+        result=self._decisions.check_support(query, answer, context)
+        return state.model_copy(
+            update={
+                "support": result.label
+            }
+        )
 
 
     def _context_from_state(self, state: GraphState)->str:
