@@ -25,6 +25,18 @@ class SRAGNodes:
         )
 
 
+    def direct_generate(self, state: GraphState)->GraphState:
+        """SRAG direct generate: answer the query without any retrieval"""
+
+        query=self._find_rewritten_query(query)
+        response=self._generation.generate_direct_answer(query)
+        return state.model_copy(
+            update={
+                "answer": response.answer
+            }
+        )
+
+
     def _find_rewritten_query(self, state: GraphState)->str:
         """Prefer a re-written query over the original one"""
 
