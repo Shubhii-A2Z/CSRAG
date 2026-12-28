@@ -63,6 +63,8 @@ class Settings(BaseSettings):
     sentence_keep_threshold: float=Field(default=0.5, alias="CSRAG_SENTENCE_KEEP_THRESHOLD")
     utility_threshold: float=Field(default=0.5, alias="CSRAG_UTILITY_THRESHOLD")
 
+    tavily_api_key: str=""
+
     @field_validator("pdf_max_pages", "pdf_max_file_size_mb")
     @classmethod
     def pdf_limits_are_positive(cls, value: int)->int:
