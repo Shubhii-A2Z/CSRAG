@@ -26,7 +26,7 @@ class CRAGNodes:
         self._retriever=retriever
         self._decisions=decisions
         self._web_search=web_search
-    
+
 
     def fetch_chunks(self, state: GraphState)->GraphState:
         """CRAG Fetch: retrieve local chunks for the current query."""
@@ -39,7 +39,27 @@ class CRAGNodes:
                 "documents": chunks,
             }
         )
-    
+
+
+    def grade_chunk(self, state: GraphState)->GraphState:
+        """CRAG grade: score the retrieved chunks and set the final verdict"""
+
+        query=self._find_rewritten_query(state)
+        chunks=[document.content for document in state.documents]
+
+        # Ask model to decide if chunks are relevant using decisions api
+        result=self._decisions.grade_chunks(query=query, chunks=chunks)
+
+        # If verdict is incorrect, we remove all the documents from the state
+        documents=[] if result.verdict=="incorrect" else list(state.documents)
+
+        return GraphState.model_copy(
+            update={
+                "verdict": result.verdict,
+                "documents": documents
+            }
+        )
+
 
     def _strip_sentences(self, documents: list[RetrievedChunk])->list[str]:
         strips: list[str]=[]
@@ -51,7 +71,7 @@ class CRAGNodes:
                     strips.append(strip_text)
         
         return strips
-    
+
 
     def _from_documents(self, document: Document)->RetrievedChunk:
         return RetrievedChunk(
@@ -60,12 +80,12 @@ class CRAGNodes:
             section_title=document.metadata.get("title", ""),
             origin="local"
         )
-    
+
 
     def _find_rewritten_query(self, state: GraphState)->str:
         """Prefer a re-written query over the original one"""
 
-        rewritten=state.rewritten_query.strip()
+        rewritten=(state.rewritten_query or "").strip()
         if rewritten:
             return rewritten
         return state.query.strip()
