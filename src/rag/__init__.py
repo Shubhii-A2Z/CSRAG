@@ -19,6 +19,7 @@ from rag.structured_llm import StructuredLLM
 from rag.state import GraphState
 from rag.web_search import TavilyWebSearch
 from rag.chunk_retriever import ChunkRetriever
+from rag.crag_nodes import CRAGNodes
 
 __all__=[
     "_verdict",
@@ -38,5 +39,6 @@ __all__=[
     "StructuredLLM",
     "GraphState",
     "TavilyWebSearch",
-    "ChunkRetriever"
+    "ChunkRetriever",
+    "CRAGNodes"
 ]
