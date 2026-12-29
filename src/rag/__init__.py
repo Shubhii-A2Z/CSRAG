@@ -12,6 +12,14 @@ from rag.decision_utilities import (
     _REFUSED_CHUNK_PROBABILITY,
 )
 
+from rag.routing import (
+    route_after_grade,
+    route_after_retrieval,
+    route_after_rewrite,
+    route_after_support,
+    route_after_usefulness,
+)
+
 from rag.decision_client import DecisionClient
 from rag.decision_gateway import DecisionGateway
 from rag.generation_gateway import GenerationGateway
@@ -20,6 +28,7 @@ from rag.state import GraphState
 from rag.web_search import TavilyWebSearch
 from rag.chunk_retriever import ChunkRetriever
 from rag.crag_nodes import CRAGNodes
+from rag.srag_nodes import SRAGNodes
 
 __all__=[
     "_verdict",
@@ -40,5 +49,11 @@ __all__=[
     "GraphState",
     "TavilyWebSearch",
     "ChunkRetriever",
-    "CRAGNodes"
+    "CRAGNodes",
+    "SRAGNodes",
+    "route_after_grade",
+    "route_after_retrieval",
+    "route_after_rewrite",
+    "route_after_support",
+    "route_after_usefulness",
 ]
