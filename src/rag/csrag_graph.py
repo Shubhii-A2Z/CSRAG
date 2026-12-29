@@ -5,6 +5,8 @@ from langgraph.graph import StateGraph, START, END
 
 NodeFn=Callable[[GraphState], GraphState]
 
+_MAX_LOOPS=3
+
 class CSRAGGraph:
 
     def create_csrag_nodes(self, crag_nodes: CRAGNodes, srag_nodes: SRAGNodes)->dict[str, NodeFn]:
@@ -95,3 +97,8 @@ class CSRAGGraph:
         self.add_routing_edges(graph)
         return graph.compile()
 
+
+    def invoke_graph(self, graph: CompiledStateGraph, query: str)->GraphState:
+        """Invoke the compiled CSRAG StateGraph"""
+        result=graph.invoke({"query": query, "max_loops": _MAX_LOOPS})
+        return GraphState.model_validate(result)
