@@ -68,6 +68,20 @@ class SRAGNodes:
         )
 
 
+    def usefulness_check(self, state: GraphState)->GraphState:
+        """SRAG usefulness check: decide whether the answer fully addresses the query"""
+
+        query=self._find_rewritten_query(state)
+        answer=state.answer
+
+        result=self._decisions.check_usefulness(query, answer)
+        return state.model_copy(
+            update={
+                "usefulness_sufficient": result.sufficient
+            }
+        )
+
+
     def _context_from_state(self, state: GraphState)->str:
         """Get context from either refined_context or documents"""
 
