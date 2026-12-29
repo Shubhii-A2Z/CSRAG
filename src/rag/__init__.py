@@ -29,6 +29,7 @@ from rag.web_search import TavilyWebSearch
 from rag.chunk_retriever import ChunkRetriever
 from rag.crag_nodes import CRAGNodes
 from rag.srag_nodes import SRAGNodes
+from rag.csrag_graph import CSRAGGraph
 
 __all__=[
     "_verdict",
@@ -56,4 +57,5 @@ __all__=[
     "route_after_rewrite",
     "route_after_support",
     "route_after_usefulness",
+    "CSRAGGraph",
 ]
