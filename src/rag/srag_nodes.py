@@ -82,6 +82,28 @@ class SRAGNodes:
         )
 
 
+    def rewrite_and_retry(self, state: GraphState)->GraphState:
+        """SRAG rewrite: rewrite the query and count the retry loop"""
+
+        query=self._find_rewritten_query(state)
+        answer=state.answer
+        context=self._context_from_state(state)
+
+        result=self._generation.rewrite_query(query, answer, context)
+
+        seen_queries=state.seen_queries
+        if query and query not in seen_queries:
+            seen_queries.append(query)
+
+        return state.model_copy(
+            update={
+                "rewritten_query": result.rewritten_query,
+                "seen_queries": seen_queries,
+                "loop_count": state.loop_count+1
+            }
+        )
+
+
     def _context_from_state(self, state: GraphState)->str:
         """Get context from either refined_context or documents"""
 
