@@ -1,3 +1,4 @@
+from configs import get_settings
 from pypdf import PdfReader
 from pathlib import Path
 from schemas import PDFSection, ParsedPDF
@@ -23,6 +24,17 @@ class PDFParserService:
         self.max_bytes=max_file_size_mb*1024*1024
         self.do_ocr: bool=do_ocr
         self.converter: object=converter
+
+
+    @classmethod
+    def from_settings(cls)->PDFParserService:
+        settings=get_settings()
+        return cls(
+            max_pages=settings.pdf_max_pages,
+            max_file_size_mb=settings.pdf_max_file_size_mb,
+            do_ocr=settings.pdf_do_ocr,
+            converter=None
+        )
 
 
     def validate(self, pdf_path: Path)->None:

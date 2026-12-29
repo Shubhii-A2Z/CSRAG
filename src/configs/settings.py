@@ -55,6 +55,7 @@ class Settings(BaseSettings):
 
     chunk_size_words: int=Field(default=600, alias="CSRAG_CHUNK_SIZE_WORDS")
     chunk_overlap_words: int=Field(default=100, alias="CSRAG_CHUNK_OVERLAP_WORDS")
+    index_batch_size: int=Field(default=64, alias="CSRAG_INDEX_BATCH_SIZE")
 
     qdrant_url: str=""
     qdrant_collection: str=Field(default="documents", alias="CSRAG_QDRANT_COLLECTION")
